@@ -1,7 +1,9 @@
 package br.com.fernando.gestao_horarios.controller;
 
-import br.com.fernando.gestao_horarios.infrastructure.entity.Agendamento;
+import br.com.fernando.gestao_horarios.dto.AgendamentoDTO;
+import br.com.fernando.gestao_horarios.dto.AgendamentoResponseDTO;
 import br.com.fernando.gestao_horarios.services.AgendamentoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,8 +20,8 @@ public class AgendamentoController {
     private final AgendamentoService agendamentoService;
 
     @PostMapping
-    public ResponseEntity<Agendamento> salvarAgendamento(@RequestBody Agendamento agendamento) {
-        return ResponseEntity.accepted().body(agendamentoService.salvarAgendamento(agendamento));
+    public ResponseEntity<AgendamentoResponseDTO> salvarAgendamento(@Valid @RequestBody AgendamentoDTO agendamentoDTO) {
+        return ResponseEntity.status(201).body(agendamentoService.salvarAgendamento(agendamentoDTO));
     }
 
     @DeleteMapping
@@ -31,15 +33,15 @@ public class AgendamentoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Agendamento>> buscarAgendamentosDia(@RequestParam LocalDate data) {
+    public ResponseEntity<List<AgendamentoResponseDTO>> buscarAgendamentosDia(@RequestParam LocalDate data) {
         return ResponseEntity.ok().body(agendamentoService.buscarAgendamentosDia(data));
     }
 
     @PutMapping
-    public ResponseEntity<Agendamento> alterarAgendamentos(@RequestBody Agendamento agendamento,
+    public ResponseEntity<AgendamentoResponseDTO> alterarAgendamentos(@Valid @RequestBody AgendamentoDTO agendamentoDTO,
                                                            @RequestParam String cliente,
                                                            @RequestParam LocalDateTime dataHoraAgendamento) {
-        return ResponseEntity.accepted().body(agendamentoService.alterarAgendamento(agendamento,
+        return ResponseEntity.ok().body(agendamentoService.alterarAgendamento(agendamentoDTO,
                 cliente, dataHoraAgendamento));
     }
 }

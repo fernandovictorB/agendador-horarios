@@ -1,5 +1,9 @@
 package br.com.fernando.gestao_horarios.services;
 
+import br.com.fernando.gestao_horarios.dto.AgendamentoDTO;
+import br.com.fernando.gestao_horarios.dto.AgendamentoResponseDTO;
+import br.com.fernando.gestao_horarios.exceptions.AgendamentoNaoEncontradoException;
+import br.com.fernando.gestao_horarios.exceptions.HorarioIndisponivelException;
 import br.com.fernando.gestao_horarios.infrastructure.entity.Agendamento;
 import br.com.fernando.gestao_horarios.infrastructure.repository.AgendamentoRepository;
 import lombok.RequiredArgsConstructor;
@@ -16,40 +20,70 @@ public class AgendamentoService {
 
     private final AgendamentoRepository agendamentoRepository;
 
-    public Agendamento salvarAgendamento(Agendamento agendamento){
+    public AgendamentoResponseDTO salvarAgendamento(AgendamentoDTO agendamentoDTO) {
 
-        LocalDateTime horaAgendamento = agendamento.getDataHoraAgendamento();
-        LocalDateTime horaFim = agendamento.getDataHoraAgendamento().plusMinutes(1);
+        LocalDateTime horaAgendamento = agendamentoDTO.getDataHoraAgendamento();
+        LocalDateTime horaFim = horaAgendamento.plusMinutes(1);
 
-        Agendamento agendados = agendamentoRepository.findByServicoAndDataHoraAgendamentoBetween(agendamento.getServico(),
+        Agendamento agendados = agendamentoRepository.findByServicoAndDataHoraAgendamentoBetween(agendamentoDTO.getServico(),
                 horaAgendamento, horaFim);
 
 
-        if(Objects.nonNull(agendados)){
-            throw new RuntimeException("Horário já está preenchido");
+        if (Objects.nonNull(agendados)) {
+            throw new HorarioIndisponivelException("Horário já está preenchido");
         }
-        return agendamentoRepository.save(agendamento);
+        Agendamento agendamento = new Agendamento();
+        agendamento.setCliente(agendamentoDTO.getCliente());
+        agendamento.setServico(agendamentoDTO.getServico());
+        agendamento.setTelefoneCliente(agendamentoDTO.getTelefoneCliente());
+        agendamento.setDataHoraAgendamento(agendamentoDTO.getDataHoraAgendamento());
+        agendamento.setProfissional("Profissional disponível");
+
+        Agendamento agendamentoSalvo = agendamentoRepository.save(agendamento);
+        return converterParaResponseDTO(agendamentoSalvo);
     }
 
     public void deletarAgendamento(LocalDateTime dataHoraAgendamento, String cliente){
-        agendamentoRepository.deleteByDataHoraAgendamentoAndCliente(dataHoraAgendamento, cliente);
+        Agendamento agendamento = agendamentoRepository.findByDataHoraAgendamentoAndCliente(dataHoraAgendamento, cliente);
+        if (Objects.isNull(agendamento)) {
+            throw new AgendamentoNaoEncontradoException("Agendamento não encontrado");
+        }
+        agendamentoRepository.delete(agendamento);
     }
 
-    public List<Agendamento> buscarAgendamentosDia(LocalDate data){
+    public List<AgendamentoResponseDTO> buscarAgendamentosDia(LocalDate data){
+
         LocalDateTime primeiraHoraDia = data.atStartOfDay();
         LocalDateTime horaFinalDia = data.atTime(23, 59, 59);
 
-        return agendamentoRepository.findByDataHoraAgendamentoBetween(primeiraHoraDia, horaFinalDia);
+        List<Agendamento> agendamentos = agendamentoRepository.findByDataHoraAgendamentoBetween(primeiraHoraDia, horaFinalDia);
+        return agendamentos.stream().map(this::converterParaResponseDTO).toList();
     }
 
-    public Agendamento alterarAgendamento(Agendamento agendamento, String cliente, LocalDateTime dataHoraAgendamento){
+    public AgendamentoResponseDTO alterarAgendamento(AgendamentoDTO agendamentoDTO, String cliente, LocalDateTime dataHoraAgendamento){
         Agendamento agenda = agendamentoRepository.findByDataHoraAgendamentoAndCliente(dataHoraAgendamento, cliente);
 
         if(Objects.isNull(agenda)){
-            throw new RuntimeException("Horário não está preenchido");
+            throw new AgendamentoNaoEncontradoException("Horário não encontrado");
         }
 
-        agendamento.setId(agenda.getId());
-        return agendamentoRepository.save(agendamento);
+        agenda.setCliente(agendamentoDTO.getCliente());
+        agenda.setServico(agendamentoDTO.getServico());
+        agenda.setTelefoneCliente(agendamentoDTO.getTelefoneCliente());
+        agenda.setDataHoraAgendamento(agendamentoDTO.getDataHoraAgendamento());
+
+        Agendamento atualizado = agendamentoRepository.save(agenda);
+        return converterParaResponseDTO(atualizado);
+    }
+    private AgendamentoResponseDTO converterParaResponseDTO(Agendamento agendamento) {
+
+        AgendamentoResponseDTO responseDTO = new AgendamentoResponseDTO();
+        responseDTO.setId(agendamento.getId());
+        responseDTO.setCliente(agendamento.getCliente());
+        responseDTO.setServico(agendamento.getServico());
+        responseDTO.setTelefoneCliente(agendamento.getTelefoneCliente());
+        responseDTO.setDataHoraAgendamento(agendamento.getDataHoraAgendamento());
+        responseDTO.setProfissional(agendamento.getProfissional());
+        return responseDTO;
     }
 }

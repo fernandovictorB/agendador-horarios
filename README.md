@@ -2,144 +2,253 @@
 
 🚧 **Projeto de Estudo** 🚧
 
-Este projeto foi desenvolvido com o objetivo de praticar conceitos de desenvolvimento backend utilizando Java e Spring Boot, incluindo criação de APIs REST, persistência de dados e containerização com Docker.
+API REST desenvolvida com Java e Spring Boot para gerenciamento de agendamentos. O projeto foi criado com o objetivo de praticar arquitetura em camadas, desenvolvimento de APIs REST, validação de dados, tratamento de exceções e boas práticas utilizando Spring Boot.
 
 ---
 
-## 🧠 Objetivo
+# 🧠 Objetivos de aprendizado
 
-Aplicar na prática:
+Durante o desenvolvimento deste projeto foram aplicados os seguintes conceitos:
 
-* Criação de APIs REST com Spring Boot
-* Uso de JPA / Hibernate
-* Banco de dados em memória (H2)
-* Regras de negócio (controle de agendamentos)
-* Dockerização de aplicações Java
-
----
-
-## 🚀 Tecnologias utilizadas
-
-* Java 21
-* Spring Boot
-* Spring Data JPA
-* H2 Database
-* Maven
-* Docker
+- Arquitetura em camadas (Controller, Service e Repository)
+- Desenvolvimento de APIs REST
+- DTOs de entrada e saída
+- Spring Data JPA
+- Hibernate
+- Banco de dados H2
+- Bean Validation
+- Tratamento global de exceções
+- Docker
+- Maven
 
 ---
 
-## ⚙️ Funcionalidades
+# 🚀 Tecnologias utilizadas
 
-* ✅ Criar agendamento
-* ✅ Listar agendamentos por dia
-* ✅ Atualizar agendamento
-* ✅ Deletar agendamento
-* ✅ Validação de conflito de horários
-
----
-
-## ▶️ Como executar o projeto
-
-### 🔹 Rodando localmente
-
-```bash
-mvn spring-boot:run
-```
+- Java 21
+- Spring Boot
+- Spring Data JPA
+- Hibernate
+- H2 Database
+- Maven
+- Docker
+- Lombok
+- Jakarta Bean Validation
 
 ---
 
-### 🔹 Rodando com Docker
+# ⚙️ Funcionalidades
 
-```bash
-docker build -t agendador-horarios .
-docker run -d -p 8081:8080 agendador-horarios
-```
+- ✅ Criar agendamento
+- ✅ Buscar agendamentos por dia
+- ✅ Atualizar agendamento
+- ✅ Excluir agendamento
+- ✅ Validação de conflito de horários
+- ✅ Validação de dados utilizando Bean Validation
+- ✅ Tratamento global de exceções
+- ✅ Respostas padronizadas utilizando DTOs
 
-A aplicação estará disponível em:
+---
+
+# 🏗️ Arquitetura
+
+O projeto foi organizado utilizando arquitetura em camadas.
 
 ```
-http://localhost:8081
+Controller
+        ↓
+Service
+        ↓
+Repository
+        ↓
+Banco de Dados
 ```
+
+### Controller
+
+Responsável por expor os endpoints da API.
+
+### Service
+
+Contém toda a regra de negócio da aplicação.
+
+### Repository
+
+Responsável exclusivamente pelo acesso aos dados.
 
 ---
 
-## 📡 Endpoints
+# 📦 DTOs
 
-### ➕ Criar agendamento
+A aplicação utiliza dois DTOs.
+
+## AgendamentoDTO
+
+Recebe apenas os dados enviados pelo cliente.
+
+Campos:
+
+- cliente
+- serviço
+- telefoneCliente
+- dataHoraAgendamento
+
+## AgendamentoResponseDTO
+
+Retorna ao cliente os dados do agendamento criado ou atualizado.
+
+Campos:
+
+- id
+- cliente
+- serviço
+- telefoneCliente
+- dataHoraAgendamento
+- profissional
+
+---
+
+# 🚨 Tratamento de exceções
+
+Foram implementadas exceções personalizadas para regras de negócio.
+
+- HorarioIndisponivelException
+- AgendamentoNaoEncontradoException
+
+Também foi implementado um `@ControllerAdvice` para centralizar o tratamento de erros da aplicação.
+
+---
+
+# 📡 Endpoints
+
+## Criar agendamento
 
 ```
 POST /agendamentos
 ```
 
-### 📅 Buscar por data
+## Buscar agendamentos
 
 ```
-GET /agendamentos?data=2026-04-17
+GET /agendamentos?data=2026-07-20
 ```
 
-### ❌ Deletar agendamento
+## Atualizar agendamento
 
 ```
-DELETE /agendamentos?cliente=Joao&dataHoraAgendamento=2026-04-17T10:00:00
+PUT /agendamentos?cliente=Fernando&dataHoraAgendamento=2026-07-20T14:00:00
 ```
 
-### ✏️ Atualizar agendamento
+## Excluir agendamento
 
 ```
-PUT /agendamentos?cliente=Joao&dataHoraAgendamento=2026-04-17T10:00:00
+DELETE /agendamentos?cliente=Fernando&dataHoraAgendamento=2026-07-20T15:00:00
 ```
 
 ---
 
-## 🗄️ Banco de dados (H2)
+# ✅ Status HTTP utilizados
 
-Acesse o console:
+| Status | Significado |
+|---------|-------------|
+| 201 | Agendamento criado |
+| 200 | Consulta ou atualização realizada |
+| 204 | Agendamento removido |
+| 400 | Dados inválidos |
+| 404 | Agendamento não encontrado |
+| 409 | Horário indisponível |
+
+---
+
+# ▶️ Como executar
+
+## Executando localmente
+
+```bash
+./mvnw spring-boot:run
+```
+
+A aplicação estará disponível em:
 
 ```
-http://localhost:8081/h2-console
+http://localhost:8083
+```
+
+---
+
+## Executando com Docker
+
+```bash
+docker build -t agendador-horarios .
+docker run -d -p 8083:8083 agendador-horarios
+```
+
+---
+
+# 🗄️ Banco de dados
+
+Banco utilizado durante o desenvolvimento:
+
+**H2 Database**
+
+Console:
+
+```
+http://localhost:8083/h2-console
 ```
 
 Configuração:
 
-* JDBC URL: `jdbc:h2:mem:agendamentos-db`
-* User: `sa`
-* Password: (vazio)
+```
+JDBC URL: jdbc:h2:mem:agendamentos-db
+
+User: sa
+
+Password:
+```
 
 ---
 
-## 📂 Estrutura do projeto
+# 📂 Estrutura do projeto
 
 ```
 src/main/java/br/com/fernando/gestao_horarios
+│
 ├── controller
-├── services
-├── repository
-└── infrastructure/entity
+├── dto
+├── exceptions
+├── infrastructure
+│   ├── entity
+│   └── repository
+└── services
 ```
 
 ---
 
-## 📌 Regras de negócio
+# 📌 Regras de negócio
 
-* Não permite agendamentos duplicados no mesmo horário
-* Busca de agendamentos por dia completo
-* Atualização baseada em cliente + data/hora
-
----
-
-## 🔧 Melhorias futuras
-
-* [ ] Implementar DTOs
-* [ ] Tratamento global de exceções
-* [ ] Validações com Bean Validation
-* [ ] Documentação com Swagger/OpenAPI
-* [ ] Banco de dados persistente (PostgreSQL)
-* [ ] Testes automatizados
+- Não permite dois agendamentos para o mesmo serviço no mesmo horário.
+- O profissional é definido automaticamente pela aplicação.
+- Apenas os dados permitidos são atualizados.
+- As respostas da API utilizam DTOs.
+- O tratamento de erros é centralizado.
 
 ---
 
-## 👨‍💻 Autor
+# 🔧 Próximas melhorias
 
-Desenvolvido por Fernando
-Projeto Acadêmico 
+- [ ] Cadastro de profissionais
+- [ ] Escolha automática do profissional disponível
+- [ ] Banco PostgreSQL
+- [ ] Swagger / OpenAPI
+- [ ] Testes unitários
+- [ ] Testes de integração
+- [ ] Autenticação com Spring Security
+
+---
+
+# 👨‍💻 Autor
+
+**Fernando Bastos**
+
+Projeto desenvolvido para fins de estudo e evolução em Java Backend utilizando Spring Boot.
